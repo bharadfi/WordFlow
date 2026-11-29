@@ -13,7 +13,7 @@ Write letters, reports, theses and books. Everything runs on your own computer: 
 [![Download for Windows](https://img.shields.io/badge/Download-Windows%20x64-3f5fe0?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/bharadfi/WordFlow/releases/latest)
 [![Download for Linux](https://img.shields.io/badge/Download-Linux%20x64-1f2937?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/bharadfi/WordFlow/releases/latest)
 
-![Version](https://img.shields.io/badge/version-0.19.1-3f5fe0?style=flat-square)
+![Version](https://img.shields.io/badge/version-0.19.2-3f5fe0?style=flat-square)
 ![Written in Rust](https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square&logo=rust&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-2e7d32?style=flat-square)
 ![Privacy](https://img.shields.io/badge/no%20account-no%20telemetry-1f2937?style=flat-square)

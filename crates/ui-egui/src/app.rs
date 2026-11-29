@@ -511,6 +511,7 @@ impl WordApp {
             self.export_error.clear();
         }
         self.paint_window(ui, &ctx, t);
+        crate::window_frame::show(&ctx, t.title_bar, 38.0);
         if !moved(self) {
             self.show_overlays(ui, &ctx);
         }
