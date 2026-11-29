@@ -1252,7 +1252,7 @@ fn save_changes_dialog(app: &mut WordApp, ui: &mut Ui, d: &mut Dialog) -> bool {
     let Dialog::SaveChanges { name, message, .. } = d else {
         return false;
     };
-    ui.label(egui::RichText::new(crate::i18n::fmt(tl!("Do you want to save changes to {name}?"), &[("name", name)])).font(semibold(15.0)));
+    ui.label(egui::RichText::new(crate::i18n::fmt(tl!("Do you want to save changes to {name}?"), &[("name", name)])).font(crate::theme::medium(14.0)));
     ui.label(tl!("Your changes will be lost if you don't save them."));
     // Why the last Save failed (#1445): the prompt came back so the user can't miss it.
     if !message.is_empty() {

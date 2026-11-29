@@ -144,6 +144,25 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".txt" Value="" Type="string" />
       </Component>
 
+      <!-- Explorer thumbnails: a small DLL that asks wordcraft-cli to draw the first page. Registered under the
+           app's own ProgIds, so it applies only where WordFlow opens the file, and never takes over an
+           extension. -->
+      <Component Id="WordflowThumbnail">
+        <File Id="WordflowThumbDll" Source="$(var.BinDir)\wordflow_thumb.dll" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{8249A152-024E-571D-BF79-C6351D799660}" Value="WordFlow thumbnail handler" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{8249A152-024E-571D-BF79-C6351D799660}" Name="DisableProcessIsolation" Value="1" Type="integer" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{8249A152-024E-571D-BF79-C6351D799660}\InprocServer32" Value="[#WordflowThumbDll]" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\CLSID\{8249A152-024E-571D-BF79-C6351D799660}\InprocServer32" Name="ThreadingModel" Value="Apartment" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.Document\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.DocumentMacroEnabled\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.Template\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.TemplateMacroEnabled\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.LegacyDocument\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.LegacyTemplate\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.RichText\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.OpenDocumentText\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}" Value="{8249A152-024E-571D-BF79-C6351D799660}" Type="string" />
+      </Component>
+
       <Component Id="WordflowCli">
         <File Id="WordflowCliExe" Source="$(var.BinDir)\wordcraft-cli.exe" KeyPath="yes" />
       </Component>

@@ -7,3 +7,5 @@ plan/
 .DS_Store
 /target-*/
 /craft-fonts/
+
+/crates/shell-thumb/target/
