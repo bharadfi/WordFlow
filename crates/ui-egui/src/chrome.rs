@@ -306,6 +306,14 @@ pub(crate) fn title_drag_rect(ctx: &egui::Context) -> Option<Rect> {
 /// Draws the title bar with window dragging, AutoSave, quick access, account, community and search
 /// controls, and the centred clickable document title.
 pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
+    // Everything in the bar is drawn white on the bar's colour.
+    let tint = Tokens::get(ui.ctx()).title_bar;
+    ui.ctx().data_mut(|d| d.insert_temp(Tokens::bar_key(), tint));
+    title_bar_inner(app, ui);
+    ui.ctx().data_mut(|d| d.remove_temp::<egui::Color32>(Tokens::bar_key()));
+}
+
+fn title_bar_inner(app: &mut WordApp, ui: &mut Ui) {
     let t = Tokens::get(ui.ctx());
     // macOS: shorter, so the system's traffic lights are centred in it; the tallest controls
     // shrink to keep a margin above and below them.
@@ -339,6 +347,10 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
             crate::rtl::root(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
+                    // The window buttons overlay the right end, which is where this cluster starts right to left.
+                    if rtl {
+                        ui.add_space(crate::window_frame::reserved_width());
+                    }
                     // AutoSave switch: greyed out, with the reason as its tooltip, when AutoSave can't
                     // cover the document (#196, #176); clicking it then offers Save As where that helps.
                     let block = app.autosave_block();
@@ -384,6 +396,9 @@ pub fn title_bar(app: &mut WordApp, ui: &mut Ui) {
                     }
                     qat_end = if rtl { ui.min_rect().min.x } else { ui.min_rect().max.x };
                     ui.with_layout(crate::rtl::far_side(ui, egui::Align::Center), |ui| {
+                        if !rtl {
+                            ui.add_space(crate::window_frame::reserved_width());
+                        }
                         // The room left of the account button and its space, less the spaces between the
                         // three controls and a gap from the Quick Access Toolbar.
                         let room = ui.available_width() - control_h - 8.0 - 3.0 * ui.spacing().item_spacing.x - 8.0;

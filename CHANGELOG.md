@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.2
+
+### Changed
+- One title bar: the window's title bar and the app's own title row are merged into a single row, blue like Word, with the document name shown once in the middle and the minimize, maximize and close buttons at the right. Set `WORDFLOW_TITLEBAR=system` to bring back the system title bar.
+
 ## 0.19.1
 
 First release of **WordFlow** by FBH, built on WordCraft 0.19.1.

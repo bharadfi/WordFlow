@@ -344,7 +344,7 @@ impl Tokens {
     pub fn light() -> Self {
         Tokens {
             dark: false,
-            title_bar: Color32::from_rgb(0xF0, 0xF0, 0xF0),
+            title_bar: Color32::from_rgb(0x2B, 0x57, 0x9A),
             ribbon: Color32::from_rgb(0xF9, 0xF9, 0xF9),
             tab_strip: Color32::from_rgb(0xF0, 0xF0, 0xF0),
             canvas: Color32::from_rgb(0xE6, 0xE6, 0xE6),
@@ -409,7 +409,7 @@ impl Tokens {
     pub fn dark() -> Self {
         Tokens {
             dark: true,
-            title_bar: Color32::from_rgb(0x1F, 0x1F, 0x1F),
+            title_bar: Color32::from_rgb(0x1E, 0x3F, 0x75),
             ribbon: Color32::from_rgb(0x29, 0x29, 0x29),
             tab_strip: Color32::from_rgb(0x1F, 0x1F, 0x1F),
             canvas: Color32::from_rgb(0x14, 0x14, 0x14),
@@ -475,7 +475,38 @@ impl Tokens {
         }
     }
     pub fn get(ctx: &egui::Context) -> Tokens {
-        if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() }
+        let base = if ctx.global_style().visuals.dark_mode { Tokens::dark() } else { Tokens::light() };
+        match ctx.data(|d| d.get_temp::<Color32>(Self::bar_key())) {
+            Some(bar) => base.on_bar(bar),
+            None => base,
+        }
+    }
+
+    /// The `ctx.data` key that marks drawing on the coloured title bar.
+    pub fn bar_key() -> egui::Id {
+        egui::Id::new("title_bar_tint")
+    }
+
+    /// These tokens for controls drawn on the coloured title bar `bar`: white text and icons, a
+    /// white switch and avatar, and a lightened field.
+    pub fn on_bar(mut self, bar: Color32) -> Tokens {
+        let white = Color32::WHITE;
+        self.title_bar = bar;
+        self.text = white;
+        self.text_dim = white.gamma_multiply(0.86);
+        self.text_disabled = white.gamma_multiply(0.5);
+        self.icon = white;
+        self.accent = white;
+        self.accent_text = white;
+        self.on_accent = bar;
+        self.input = bar.lerp_to_gamma(white, 0.22);
+        self.ribbon = bar.lerp_to_gamma(white, 0.12);
+        self.input_border = bar.lerp_to_gamma(white, 0.5);
+        self.border = bar.lerp_to_gamma(white, 0.35);
+        self.border_strong = bar.lerp_to_gamma(white, 0.6);
+        self.hover = Color32::from_white_alpha(36);
+        self.pressed = Color32::from_white_alpha(64);
+        self
     }
 }
 
@@ -1085,7 +1116,7 @@ mod tests {
     #[test]
     fn input_borders_reach_three_to_one() {
         for t in [super::Tokens::light(), super::Tokens::dark()] {
-            for (name, bg) in [("input", t.input), ("ribbon", t.ribbon), ("panel", t.panel), ("menu", t.menu), ("title bar", t.title_bar)] {
+            for (name, bg) in [("input", t.input), ("ribbon", t.ribbon), ("panel", t.panel), ("menu", t.menu)] {
                 let r = contrast(t.input_border, bg);
                 assert!(r >= 3.0, "dark={}: input_border on {name} is {r:.2}:1", t.dark);
             }

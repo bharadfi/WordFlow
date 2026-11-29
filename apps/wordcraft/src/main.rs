@@ -644,6 +644,7 @@ fn main() -> eframe::Result {
             None => logger.no_file(),
         }
     }
+    wordcraft_ui_egui::window_frame::set_app_drawn(wordcraft_ui_egui::window_frame::decide("WORDFLOW_TITLEBAR") && !cfg!(target_os = "macos"));
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("WordFlow")
@@ -651,6 +652,7 @@ fn main() -> eframe::Result {
             .with_inner_size([1440.0, 920.0])
             .with_min_inner_size(wordcraft_ui_egui::window_geometry::MIN_SIZE)
             .with_drag_and_drop(true)
+            .with_decorations(!wordcraft_ui_egui::window_frame::app_drawn())
             .with_fullsize_content_view(true)
             .with_titlebar_shown(false)
             .with_title_shown(false),
