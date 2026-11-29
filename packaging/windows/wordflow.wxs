@@ -16,9 +16,10 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/bharadfi/WordFlow" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/bharadfi/WordFlow" />
     <Property Id="ARPHELPLINK" Value="https://github.com/bharadfi/WordFlow/issues" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
 
-    <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so
-         people can see the install worked. Its dialogs and bitmaps are WiX's own
+    <!-- Installer UI (#198): WixUI_InstallDir is welcome, the install folder (with Browse), progress, then a finish page so
+         people can see the install worked and where it went. Its dialogs and bitmaps are WiX's own
          (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
          LICENSE-APACHE. The finish page offers to launch WordFlow (ticked by default) through
          WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
@@ -28,7 +29,9 @@
     <Property Id="WixShellExecTarget" Value="[#WordflowExe]" />
     <CustomAction Id="LaunchWordflow" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
     <UI>
-      <ui:WixUI Id="WixUI_Minimal" />
+      <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchWordflow" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
 
