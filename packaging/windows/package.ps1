@@ -68,6 +68,8 @@ if (-not $SkipBuild) {
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
   $env:WORDCRAFT_REQUIRE_WINRES = '1'
   Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p wordcraft -p wordcraft-cli --target $Target }
+  # The Explorer thumbnail handler is its own tiny workspace (crates\shell-thumb): it shares no code with the app.
+  Invoke-Native "cargo build shell-thumb ($Target)" { cargo build --release --locked --manifest-path (Join-Path $Root 'crates\shell-thumb\Cargo.toml') --target $Target --target-dir (Join-Path $TargetDir 'shell-thumb') }
 }
 
 $Bin = Join-Path $TargetDir "$Target\release"
@@ -92,8 +94,9 @@ $Stage = Join-Path $TargetDir "windows-package\$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
 Copy-Item (Join-Path $Bin 'wordflow.exe'), (Join-Path $Bin 'wordcraft-cli.exe') $Stage
+Copy-Item (Join-Path $TargetDir "shell-thumb\$Target\release\wordflow_thumb.dll") $Stage
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'wordflow.exe') (Join-Path $Stage 'wordcraft-cli.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'wordflow.exe') (Join-Path $Stage 'wordcraft-cli.exe') (Join-Path $Stage 'wordflow_thumb.dll')
 
 # Required notices ship in every MSI, independently of optional craft-fonts.
 $AppNotices = Join-Path $Stage 'app-notices'

@@ -4,6 +4,12 @@
 
 ### Changed
 - One title bar: the window's title bar and the app's own title row are merged into a single row, blue like Word, with the document name shown once in the middle and the minimize, maximize and close buttons at the right. Set `WORDFLOW_TITLEBAR=system` to bring back the system title bar.
+- The File menu's side panel uses Word's blue.
+- The Save / Don't Save / Cancel prompt and the other dialogs have a blue title bar with a small white title, like Office.
+- The Windows installer is the same for WordFlow, GridFlow and DeckFlow: welcome and licence, install folder, progress, then a finish page that can launch the app.
+
+### Added
+- Thumbnails: Explorer shows the first page of Word documents in file icons and previews (for files the app opens by default), and Linux file managers do too.
 
 ## 0.19.1
 

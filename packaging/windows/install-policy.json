@@ -13,7 +13,8 @@
   ],
   "payloads": [
     "wordcraft-cli.exe",
-    "wordflow.exe"
+    "wordflow.exe",
+    "wordflow_thumb.dll"
   ],
   "registry": [
     [
@@ -285,6 +286,78 @@
       "Software\\Classes\\Applications\\wordflow.exe\\SupportedTypes",
       ".txt",
       ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{8249A152-024E-571D-BF79-C6351D799660}",
+      "",
+      "WordFlow thumbnail handler"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{8249A152-024E-571D-BF79-C6351D799660}",
+      "DisableProcessIsolation",
+      "#1"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{8249A152-024E-571D-BF79-C6351D799660}\\InprocServer32",
+      "",
+      "[#WordflowThumbDll]"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\CLSID\\{8249A152-024E-571D-BF79-C6351D799660}\\InprocServer32",
+      "ThreadingModel",
+      "Apartment"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.Document\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.DocumentMacroEnabled\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.Template\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.TemplateMacroEnabled\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.LegacyDocument\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.LegacyTemplate\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.RichText\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WordFlow.OpenDocumentText\\ShellEx\\{E357FCCD-A995-4576-B01F-234630154E96}",
+      "",
+      "{8249A152-024E-571D-BF79-C6351D799660}"
     ]
   ],
   "mode": "dualScope"

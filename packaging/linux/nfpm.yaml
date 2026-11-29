@@ -80,6 +80,8 @@ contents:
     dst: /usr/share/applications/app.wordflow.WordFlow.desktop
   - src: ${STAGE}/usr/share/mime/packages/app.wordflow.WordFlow.xml
     dst: /usr/share/mime/packages/app.wordflow.WordFlow.xml
+  - src: ${STAGE}/usr/share/thumbnailers/app.wordflow.WordFlow.thumbnailer
+    dst: /usr/share/thumbnailers/app.wordflow.WordFlow.thumbnailer
   - src: ${STAGE}/usr/share/metainfo/app.wordflow.WordFlow.metainfo.xml
     dst: /usr/share/metainfo/app.wordflow.WordFlow.metainfo.xml
   - src: ${STAGE}/usr/share/icons/hicolor/

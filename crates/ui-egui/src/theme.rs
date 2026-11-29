@@ -359,7 +359,7 @@ impl Tokens {
             pressed: Color32::from_rgb(0xD6, 0xD6, 0xD6),
             checked: Color32::from_rgb(0xDD, 0xE3, 0xF8),
             accent: APP_COLOR,
-            nav: APP_COLOR,
+            nav: Color32::from_rgb(0x2B, 0x57, 0x9A),
             accent_text: APP_INK,
             on_accent: Color32::WHITE,
             input: Color32::WHITE,

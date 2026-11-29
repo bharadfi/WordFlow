@@ -9,6 +9,8 @@ use crate::theme::Tokens;
 
 /// The box's width as a multiple of the title bar height.
 const WIDTH: f32 = 1.6;
+/// The title text's size: Office's dialog titles are small, white on the app's coloured bar.
+pub(crate) const TITLE_SIZE: f32 = 12.5;
 /// Half the ✕'s width and height.
 const GLYPH: f32 = 5.0;
 
@@ -23,10 +25,16 @@ pub(crate) struct Geometry {
 
 pub(crate) fn geometry(ctx: &egui::Context) -> Geometry {
     let style = ctx.global_style();
-    let heading = ctx.fonts_mut(|f| f.row_height(&TextStyle::Heading.resolve(&style)));
+    let family = TextStyle::Heading.resolve(&style).family;
+    let heading = ctx.fonts_mut(|f| f.row_height(&egui::FontId::new(TITLE_SIZE, family)));
     let m = style.spacing.window_margin;
     let title_h = heading + f32::from(m.top) + f32::from(m.bottom);
     Geometry { title_h, width: (WIDTH * title_h).round().clamp(0.0, 127.0) }
+}
+
+/// A window title as Office draws it: small and white, on the title bar `window` colours.
+pub(crate) fn title(text: impl Into<String>) -> egui::RichText {
+    egui::RichText::new(text).size(TITLE_SIZE).color(egui::Color32::WHITE)
 }
 
 /// Reserves the box's room at the right end of `w`'s title bar. Pair with [`show`] after
@@ -35,7 +43,8 @@ pub(crate) fn window<'a>(ctx: &egui::Context, w: egui::Window<'a>) -> egui::Wind
     let style = ctx.global_style();
     let m = style.spacing.window_margin;
     let right = geometry(ctx).width as i8;
-    w.title_frame(egui::Frame::window(&style).inner_margin(Margin { right, ..m }))
+    let bar = Tokens::get(ctx).title_bar;
+    w.title_frame(egui::Frame::window(&style).fill(bar).inner_margin(Margin { right, ..m }))
 }
 
 /// The box for a window whose outer rect is `window` (frame line included), with a title bar
@@ -67,7 +76,7 @@ pub(crate) fn show(ctx: &egui::Context, window: &Response, t: &Tokens) -> bool {
         painter.rect_filled(rect, CornerRadius { ne, ..CornerRadius::ZERO }, if down { t.close_pressed } else { t.close_hover });
     }
     let c = pos2(painter.round_to_pixel_center(rect.center().x), painter.round_to_pixel_center(rect.center().y));
-    let s = Stroke::new(1.0, if hot { t.on_close } else { t.text });
+    let s = Stroke::new(1.0, if hot { t.on_close } else { egui::Color32::WHITE });
     painter.line_segment([c + vec2(-GLYPH, -GLYPH), c + vec2(GLYPH, GLYPH)], s);
     painter.line_segment([c + vec2(-GLYPH, GLYPH), c + vec2(GLYPH, -GLYPH)], s);
     r.clicked() || window.should_close()

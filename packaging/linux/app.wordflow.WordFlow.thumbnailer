@@ -1,0 +1,5 @@
+[Thumbnailer Entry]
+# File managers (Files, Dolphin, Thunar, ...) run this to picture the first page of a file.
+TryExec=wordcraft-cli
+Exec=wordcraft-cli render %i %o --page 1 --scale 1
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.ms-word.document.macroEnabled.12;application/vnd.openxmlformats-officedocument.wordprocessingml.template;application/vnd.ms-word.template.macroEnabled.12;application/msword;application/msword-template;application/vnd.oasis.opendocument.text;application/rtf;text/rtf;
