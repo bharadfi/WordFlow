@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasCraftFontLicences ?>
+  <?define HasCraftFontLicences=0 ?>
+  <?endif?>
+  <Package Name="WordFlow" Manufacturer="FBH" Version="$(var.Version)" UpgradeCode="09AE0EA0-E2E6-582B-9EFC-B5139D94D828" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="WordFlow word processor" Manufacturer="FBH" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of WordFlow is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="WordflowIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="WordflowIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/bharadfi/WordFlow" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/bharadfi/WordFlow" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/bharadfi/WordFlow/issues" />
+
+    <!-- Installer UI (#198): WixUI_Minimal is welcome + license, progress, then a finish page so
+         people can see the install worked. Its dialogs and bitmaps are WiX's own
+         (WixToolset.UI.wixext); package.ps1 builds the license RTF from LICENSE-MIT and
+         LICENSE-APACHE. The finish page offers to launch WordFlow (ticked by default) through
+         WixShellExec (WixToolset.Util.wixext); silent installs (/qn) never show it. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch WordFlow" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <Property Id="WixShellExecTarget" Value="[#WordflowExe]" />
+    <CustomAction Id="LaunchWordflow" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+    <UI>
+      <ui:WixUI Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchWordflow" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="FBH">
+        <Directory Id="INSTALLFOLDER" Name="WordFlow" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="WordFlow" Level="1">
+      <ComponentGroupRef Id="AppNotices" />
+      <?if $(var.HasCraftFontLicences) = 1 ?>
+      <ComponentGroupRef Id="CraftFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="WordflowFiles" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppNotices" Directory="INSTALLFOLDER">
+      <Files Include="$(var.AppNoticesDir)\**" />
+    </ComponentGroup>
+    <?if $(var.HasCraftFontLicences) = 1 ?>
+    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="WordflowFiles" Directory="INSTALLFOLDER">
+      <Component Id="WordflowApp" Guid="0EFC06B6-1DEA-5D08-AC53-045C0375AF21">
+        <File Id="WordflowExe" Source="$(var.BinDir)\wordflow.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="WordFlow" Description="WordFlow word processor" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="WordflowIcon.ico" IconIndex="0" />
+        </File>
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\wordflow.exe" Value="[#WordflowExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\WordFlow" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <!-- File associations (#295). Each document type gets a WordFlow ProgId (name, icon, open
+           command) and is listed under the extension's OpenWithProgids, so WordFlow shows in
+           Explorer's "Open with". The Word, RTF and ODT types are also WordFlow's Capabilities
+           (RegisteredApplications), so it appears in Settings › Default apps, where the user
+           makes it the default (File › Options › General opens that page). Nothing here sets an
+           extension's default: the installer never takes over .docx from another app. Markdown and
+           plain text are only "Open with" candidates. Removed again on uninstall. -->
+      <Component Id="WordflowFileTypes" Guid="284979DF-1CC7-5228-B724-B297FF48DE1F">
+        <RegistryValue Root="HKMU" Key="Software\RegisteredApplications" Name="WordFlow" Value="Software\WordFlow\Capabilities" Type="string" KeyPath="yes" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities" Name="ApplicationName" Value="WordFlow" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities" Name="ApplicationDescription" Value="Write and design documents; open and save Word files." Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities" Name="ApplicationIcon" Value="&quot;[#WordflowExe]&quot;,0" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe" Name="FriendlyAppName" Value="WordFlow" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+
+        <ProgId Id="WordFlow.Document" Description="Word Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.Document\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docx\OpenWithProgids" Name="WordFlow.Document" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".docx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".docx" Value="WordFlow.Document" Type="string" />
+
+        <ProgId Id="WordFlow.DocumentMacroEnabled" Description="Word Macro-Enabled Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.DocumentMacroEnabled\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.docm\OpenWithProgids" Name="WordFlow.DocumentMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".docm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".docm" Value="WordFlow.DocumentMacroEnabled" Type="string" />
+
+        <ProgId Id="WordFlow.Template" Description="Word Template" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.Template\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotx\OpenWithProgids" Name="WordFlow.Template" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".dotx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".dotx" Value="WordFlow.Template" Type="string" />
+
+        <ProgId Id="WordFlow.TemplateMacroEnabled" Description="Word Macro-Enabled Template" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.TemplateMacroEnabled\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dotm\OpenWithProgids" Name="WordFlow.TemplateMacroEnabled" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".dotm" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".dotm" Value="WordFlow.TemplateMacroEnabled" Type="string" />
+
+        <ProgId Id="WordFlow.LegacyDocument" Description="Legacy Word Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.LegacyDocument\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.doc\OpenWithProgids" Name="WordFlow.LegacyDocument" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".doc" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".doc" Value="WordFlow.LegacyDocument" Type="string" />
+
+        <ProgId Id="WordFlow.LegacyTemplate" Description="Legacy Word Template" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.LegacyTemplate\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.dot\OpenWithProgids" Name="WordFlow.LegacyTemplate" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".dot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".dot" Value="WordFlow.LegacyTemplate" Type="string" />
+
+        <ProgId Id="WordFlow.RichText" Description="Rich Text Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.RichText\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.rtf\OpenWithProgids" Name="WordFlow.RichText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".rtf" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".rtf" Value="WordFlow.RichText" Type="string" />
+
+        <ProgId Id="WordFlow.OpenDocumentText" Description="OpenDocument Text" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.OpenDocumentText\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.odt\OpenWithProgids" Name="WordFlow.OpenDocumentText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".odt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\WordFlow\Capabilities\FileAssociations" Name=".odt" Value="WordFlow.OpenDocumentText" Type="string" />
+
+        <ProgId Id="WordFlow.Markdown" Description="Markdown Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.Markdown\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.md\OpenWithProgids" Name="WordFlow.Markdown" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".md" Value="" Type="string" />
+
+        <ProgId Id="WordFlow.PlainText" Description="Text Document" Icon="WordflowExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\WordFlow.PlainText\shell\open\command" Value="&quot;[#WordflowExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.txt\OpenWithProgids" Name="WordFlow.PlainText" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\wordflow.exe\SupportedTypes" Name=".txt" Value="" Type="string" />
+      </Component>
+
+      <Component Id="WordflowCli">
+        <File Id="WordflowCliExe" Source="$(var.BinDir)\wordcraft-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
