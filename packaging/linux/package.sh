@@ -53,7 +53,7 @@ BASENAME_VERSION="$VERSION"
 if [[ "$IS_NIGHTLY" = 1 && "$BASENAME_VERSION" != *-nightly* ]]; then
   BASENAME_VERSION="$BASENAME_VERSION-nightly"
 fi
-BASENAME="wordcraft-$BASENAME_VERSION-linux-$ARCH"
+BASENAME="wordflow-$BASENAME_VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
@@ -164,8 +164,8 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="wordcraft"
-  export NFPM_BIN="wordcraft"
+  export NFPM_NAME="wordflow"
+  export NFPM_BIN="wordflow"
   export NFPM_CLI="wordcraft-cli"
   export NFPM_APP_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
