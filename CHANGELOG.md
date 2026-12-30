@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0
+
+### Changed
+- Updated to WordCraft 0.22.0. WordFlow changes are kept; the title bar is now the new interface's own, in WordFlow colours.
+
 ## 0.19.2
 
 ### Changed

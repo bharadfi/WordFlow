@@ -1,6 +1,6 @@
 # Building WordFlow (FBH build)
 
-This repository is the whole source of WordFlow, based on WordCraft 0.19.1. Clone it and you can build,
+This repository is the whole source of WordFlow, based on WordCraft 0.22.0. Clone it and you can build,
 test and package it again. Nothing else from the original working machine is needed except the
 signing certificate, which is deliberately **not** stored here.
 
